@@ -1,0 +1,38 @@
+-- Akairo Troll Loader
+-- Uso: execute este loader no jogo; ele baixa o script troll do jogo certo no GitHub.
+-- Repositorio: ggdeve/gg (branch main)
+-- Suba os scripts como "refighters" e "brawlers" (sem extensao) na raiz do repo.
+
+local TARGETS = {
+    [110084536911979] = {
+        name = "Re: Fighters",
+        url = "https://raw.githubusercontent.com/ggdeve/gg/refs/heads/main/refighters",
+    },
+    [117337409758030] = {
+        name = "Anime Brawlers",
+        url = "https://raw.githubusercontent.com/ggdeve/gg/refs/heads/main/brawlers",
+    },
+}
+
+local entry = TARGETS[game.PlaceId]
+assert(entry, "Loader: jogo nao suportado (PlaceId " .. tostring(game.PlaceId) .. ").")
+
+local function httpGet(url)
+    if type(game.HttpGet) == "function" then
+        return game:HttpGet(url, true)
+    end
+    local requestFn = request or http_request or (syn and syn.request)
+    if type(requestFn) == "function" then
+        local response = requestFn({Url = url, Method = "GET"})
+        return response and (response.Body or response.body) or ""
+    end
+    error("Loader: sem funcao de HTTP neste executor.")
+end
+
+print("[Akairo Troll] " .. entry.name .. " detectado, baixando script...")
+local source = httpGet(entry.url)
+assert(type(source) == "string" and #source > 0, "Loader: resposta vazia do GitHub.")
+
+local chunk, err = loadstring(source, "@AkairoTroll")
+assert(chunk, "Loader: falha ao compilar: " .. tostring(err))
+chunk()
